@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0c10">
+<title>Холодильник — что приготовить из того, что есть</title>
+<meta name="description" content="Отметь продукты, которые есть дома, и сайт подскажет, что из них можно приготовить.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0c10;--panel:#17131a;--panel2:#201a25;--line:#2f2834;--text:#f3ece2;--muted:#9d92a3;--accent:#f4b13d;--accent-ink:#1b1204;
+--display:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);
+background-image:radial-gradient(900px 480px at 78% -8%,rgba(244,177,61,.16),transparent 70%)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font:700 1.05rem var(--display);letter-spacing:-.01em}
+.note{color:var(--muted);font-size:.9rem}
+.hero{padding:44px 0 40px;max-width:860px}
+h1{font:700 clamp(2.2rem,6.4vw,4.7rem)/1.02 var(--display);letter-spacing:-.035em;margin:0 0 22px}
+.lead{font-size:1.15rem;color:var(--muted);max-width:560px;margin:0 0 28px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--muted);font-size:.95rem}
+.stat b{color:var(--text);font-weight:600}
+.app{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start;padding-bottom:90px}
+.picker{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.picker h2{font:500 1rem var(--display);margin:0 0 4px}
+.picker .hint{color:var(--muted);font-size:.9rem;margin:0 0 6px}
+.cat{color:var(--muted);font-size:.88rem;margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 14px;border-radius:999px;font:inherit;font-size:.95rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:34px}
+.head .t{font:500 1.15rem var(--display)}
+.link{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+.link:hover{color:var(--text)}
+.grp{font-size:.95rem;color:var(--muted);margin:26px 0 10px}
+.grp b{color:var(--text);font-weight:600}
+details.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;margin:0 0 10px;transition:border-color .15s}
+details.card[open]{border-color:#4a3f52;background:var(--panel2)}
+summary{list-style:none;cursor:pointer;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.nm{font:500 1.02rem/1.3 var(--display)}
+.tm{color:var(--muted);font-size:.9rem}
+.meter{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.meter i{width:16px;height:6px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--accent)}
+.frac{grid-column:2;text-align:right;font-size:.85rem;color:var(--muted)}
+.frac.full{color:var(--accent);font-weight:600}
+.body{padding:2px 20px 20px}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.ing span{padding:4px 11px;border-radius:999px;font-size:.88rem;background:rgba(244,177,61,.16);color:var(--accent)}
+.ing span.no{background:none;border:1px dashed var(--muted);color:var(--muted)}
+.body p{margin:0;max-width:62ch}
+.empty{border:1px dashed var(--line);border-radius:24px;padding:48px 28px;color:var(--muted);font-size:1.05rem}
+.more{margin-top:22px;border:1px solid var(--line);background:none;color:var(--text);padding:10px 20px;border-radius:999px;font:inherit;cursor:pointer}
+.more:hover{border-color:var(--muted)}
+.fab{display:none}
+footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:.9rem}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .picker{position:static;max-height:none}
+ .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:5}
+ .fab.show{display:block}
+ summary{grid-template-columns:1fr}
+ .meter,.frac{justify-content:flex-start;text-align:left;grid-column:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">Холодильник</div><div class="note">Без регистрации и серверов</div></header>
+<section class="hero">
+<h1>Что приготовить из того, что уже есть дома</h1>
+<p class="lead">Отметь продукты, и сайт подберёт блюда. Если чего-то не хватает, подскажет, что докупить.</p>
+<div class="stats" id="stats"></div>
+</section>
+<div class="app">
+<aside class="picker" aria-label="Продукты">
+<h2>Что есть дома</h2>
+<p class="hint">Соль, перец, масло и воду считаем всегда.</p>
+<div id="products"></div>
+</aside>
+<main id="results" aria-live="polite">
+<div class="head"><span class="t" id="count"></span><button class="link" id="clear" type="button">Сбросить выбор</button></div>
+<div id="list"></div>
+</main>
+</div>
+</div>
+<a class="fab" id="fab" href="#results"></a>
+<footer><div class="wrap">Рецепты упрощённые, на каждый уходит не больше часа.</div></footer>
+<script src="data.js"></script>
+<script>
+var sel={},showAll=false;
+try{JSON.parse(localStorage.getItem("fridge")||"[]").forEach(function(x){sel[x]=1;});}catch(e){}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function save(){try{localStorage.setItem("fridge",JSON.stringify(Object.keys(sel)));}catch(e){}}
+function plural(n,a,b,c){var m=n%10,h=n%100;return n+" "+(m==1&&h!=11?a:(m>=2&&m<=4&&(h<12||h>14)?b:c));}
+
+var total=0;Object.keys(P).forEach(function(k){total+=P[k].length;});
+var st=document.getElementById("stats");
+[[R.length,"рецептов"],[total,"продуктов"],["0","регистраций"]].forEach(function(x){
+  var s=el("span","stat");s.appendChild(el("b","",String(x[0])));s.appendChild(document.createTextNode(" "+x[1]));st.appendChild(s);
+});
+
+var box=document.getElementById("products");
+Object.keys(P).forEach(function(cat){
+  box.appendChild(el("div","cat",cat));
+  var w=el("div","chips");
+  P[cat].forEach(function(p){
+    var b=el("button","chip",p);b.type="button";b.setAttribute("aria-pressed",sel[p]?"true":"false");
+    b.onclick=function(){if(sel[p])delete sel[p];else sel[p]=1;b.setAttribute("aria-pressed",sel[p]?"true":"false");save();render();};
+    w.appendChild(b);
+  });
+  box.appendChild(w);
+});
+document.getElementById("clear").onclick=function(){
+  sel={};save();showAll=false;
+  document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed","false");});
+  render();
+};
+
+function card(x){
+  var d=el("details","card"),s=el("summary");
+  var l=el("div");l.appendChild(el("div","nm",x.r[0]));l.appendChild(el("div","tm","около "+x.r[2]+" мин"));
+  s.appendChild(l);
+  var m=el("div","meter");
+  x.r[1].forEach(function(i){m.appendChild(el("i",sel[i]?"on":""));});
+  s.appendChild(m);
+  s.appendChild(el("div","frac"+(x.miss.length?"":" full"),x.miss.length?x.got+" из "+x.r[1].length+" продуктов":"всё есть"));
+  d.appendChild(s);
+  var b=el("div","body"),g=el("div","ing");
+  x.r[1].forEach(function(i){g.appendChild(el("span",sel[i]?"":"no",sel[i]?i:"докупить: "+i));});
+  b.appendChild(g);b.appendChild(el("p","",x.r[3]));d.appendChild(b);
+  return d;
+}
+function group(out,title,arr){
+  if(!arr.length)return;
+  var h=el("div","grp");h.appendChild(el("b","",title));h.appendChild(document.createTextNode(" · "+arr.length));out.appendChild(h);
+  arr.forEach(function(x){out.appendChild(card(x));});
+}
+function render(){
+  var n=Object.keys(sel).length,out=document.getElementById("list");
+  out.textContent="";
+  document.getElementById("clear").style.visibility=n?"visible":"hidden";
+  var fab=document.getElementById("fab");
+  if(!n){
+    document.getElementById("count").textContent="Блюда появятся здесь";
+    out.appendChild(el("div","empty","Отметь продукты в списке, и здесь сразу появятся блюда, которые из них можно приготовить."));
+    fab.className="fab";return;
+  }
+  var items=R.map(function(r){
+    var miss=r[1].filter(function(i){return !sel[i];});
+    return {r:r,miss:miss,got:r[1].length-miss.length};
+  }).filter(function(x){return x.got>0;}).sort(function(a,b){return a.miss.length-b.miss.length||b.got-a.got;});
+  var now=items.filter(function(x){return !x.miss.length;});
+  var near=items.filter(function(x){return x.miss.length&&x.miss.length<=2;});
+  var far=items.filter(function(x){return x.miss.length>2;});
+  document.getElementById("count").textContent=items.length?"Найдено: "+plural(now.length+near.length,"блюдо","блюда","блюд"):"Пока ничего не нашлось";
+  fab.textContent="Показать блюда ("+(now.length+near.length)+")";fab.className="fab show";
+  group(out,"Можно готовить сейчас",now);
+  group(out,"Не хватает одного-двух продуктов",near);
+  if(far.length){
+    if(showAll)group(out,"Нужно докупить больше",far);
+    else{var b=el("button","more","Показать ещё "+far.length);b.type="button";b.onclick=function(){showAll=true;render();};out.appendChild(b);}
+  }
+  if(!items.length)out.appendChild(el("div","empty","Под эти продукты рецептов пока нет. Отметь что-нибудь ещё."));
+}
+render();
+</script>
+</body>
+</html>
