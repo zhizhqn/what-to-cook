@@ -25,6 +25,17 @@ const SYSTEM = `Ты повар-помощник. По списку продук
 - Отвечай ТОЛЬКО одним JSON-объектом, без пояснений и без markdown, в формате:
 {"title":"название блюда","minutes":число,"have":["продукты из списка, которые используешь"],"buy":["чего не хватает"],"steps":["шаг 1","шаг 2","шаг 3"]}`;
 
+const SYSTEM_STRICT = `Ты повар-помощник. У человека дома есть ТОЛЬКО перечисленные продукты, докупить ничего нельзя. Придумай ОДНО простое блюдо, которое готовится за час или быстрее.
+Правила:
+- Используй ТОЛЬКО продукты из списка. Дома также всегда есть соль, перец, растительное масло и вода, больше ничего.
+- Запрещено использовать любые другие продукты (рис, лук, чеснок, мука, яйца, сыр, томатная паста и всё прочее), если их нет в списке. Не обязательно использовать все продукты из списка, бери те, что хорошо сочетаются.
+- Если из этих продуктов получается только очень простое блюдо (жареное, тушёное, запечённое, варёное), это нормально. Лучше простое блюдо, чем выдуманное с лишними продуктами.
+- Поле "buy" всегда пустой массив.
+- Если в списке есть то, что не является едой, игнорируй это.
+- Пиши по-русски, коротко и понятно. Шагов от 3 до 7, каждый из одного-двух предложений.
+- Отвечай ТОЛЬКО одним JSON-объектом, без пояснений и без markdown, в формате:
+{"title":"название блюда","minutes":число,"have":["продукты из списка, которые используешь"],"buy":[],"steps":["шаг 1","шаг 2","шаг 3"]}`;
+
 function textOf(r) {
   if (!r) return "";
   if (typeof r === "string") return r;
@@ -45,7 +56,7 @@ function parse(t) {
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
 
-function normalize(d) {
+function normalize(d, strict) {
   if (!d || typeof d !== "object" || !d.title) return null;
   const arr = (x) => (Array.isArray(x) ? x.map((v) => String(v).slice(0, 220)).filter(Boolean).slice(0, 12) : []);
   const steps = arr(d.steps);
@@ -55,7 +66,7 @@ function normalize(d) {
     title: String(d.title).slice(0, 100),
     minutes: m > 0 && m <= 240 ? m : 30,
     have: arr(d.have),
-    buy: arr(d.buy).slice(0, 5),
+    buy: strict ? [] : arr(d.buy).slice(0, 5),
     steps,
   };
 }
@@ -83,17 +94,18 @@ async function handleRecipe(request, env) {
     : [];
   if (products.length < 2) return json({ error: "few", message: "Выбери хотя бы два продукта." }, 400);
   const avoid = clean(body.avoid || "");
+  const strict = body.strict !== false; // по умолчанию только из того, что есть
 
-  const user = `Продукты: ${products.join(", ")}.` + (avoid ? ` Не предлагай блюдо «${avoid}».` : "");
+  const user = (strict ? `Продукты, которые есть дома (больше ничего нет): ${products.join(", ")}.` : `Продукты: ${products.join(", ")}.`) + (avoid ? ` Не предлагай блюдо «${avoid}».` : "");
 
   for (const model of MODELS) {
     try {
       const r = await env.AI.run(model, {
-        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
+        messages: [{ role: "system", content: strict ? SYSTEM_STRICT : SYSTEM }, { role: "user", content: user }],
         max_tokens: 1200,
         temperature: 0.7,
       });
-      const d = normalize(parse(textOf(r)));
+      const d = normalize(parse(textOf(r)), strict);
       if (d) return json(d);
     } catch (e) {
       // пробуем следующую модель
