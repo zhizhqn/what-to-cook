@@ -113,6 +113,9 @@ h1{font:700 clamp(2.1rem,6.6vw,5.5rem)/1.04 var(--disp);letter-spacing:-.04em;ma
 .aimode button{border:0;background:none;color:var(--muted);padding:7px 14px;border-radius:999px;font:500 .88rem var(--sans);cursor:pointer;transition:background .2s,color .2s}
 .aimode button.on{background:rgba(255,122,69,.18);color:#ffa27d}
 .aimode button:focus-visible{outline:2px solid #ffa27d;outline-offset:2px}
+.aitip{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,122,69,.12);color:#ffb899;font-size:.92rem;line-height:1.5}
+.full{display:inline-block;margin-top:14px;border-radius:999px;padding:9px 20px;background:var(--grad);color:var(--ink);font:600 .92rem var(--sans);text-decoration:none;transition:filter .2s}
+.full:hover{filter:brightness(1.1)}
 .air{margin-top:14px}
 .aiw,.aie{color:var(--muted);font-size:.92rem}
 .aie{color:#ffa27d}
@@ -317,6 +320,11 @@ async function askAI(b,res){
   if(detail&&detail.length)res.appendChild(el("div","aiw","Подробности: "+detail.join(" | ")));
   b.disabled=false;b.textContent="Придумать другое";
 }
+function recipeLink(title,ings,base){
+  var a=el("a","full","Подробный рецепт →");
+  a.href="recipe.html?t="+encodeURIComponent(title)+"&i="+encodeURIComponent(ings.join(","))+(base?"&b="+encodeURIComponent(base.slice(0,300)):"");
+  return a;
+}
 function drawRecipe(res,d){
   var c=el("div","aicard");
   c.appendChild(el("div","ain",d.title));
@@ -327,6 +335,8 @@ function drawRecipe(res,d){
   c.appendChild(g);
   var ol=el("ol","aist");d.steps.forEach(function(s){ol.appendChild(el("li","",s));});
   c.appendChild(ol);
+  if(d.tip)c.appendChild(el("div","aitip","Секрет вкуса: "+d.tip));
+  c.appendChild(recipeLink(d.title,(d.have||[]).concat(d.buy||[]),d.steps.join(" ")));
   c.appendChild(el("div","aino","Рецепт придумал ИИ. Время и пропорции могут быть неточными, а мясо и рыбу готовь до полной готовности."));
   res.appendChild(c);
 }
@@ -353,7 +363,7 @@ function card(x){
   d.appendChild(h);
   var bw=el("div","bwrap"),in1=el("div"),bd=el("div","bd"),g=el("div","ing");
   x.r[1].forEach(function(i){g.appendChild(el("span",sel[i]?"":"no",sel[i]?i:"докупить: "+i));});
-  bd.appendChild(g);bd.appendChild(el("p","",x.r[3]));in1.appendChild(bd);bw.appendChild(in1);d.appendChild(bw);
+  bd.appendChild(g);bd.appendChild(el("p","",x.r[3]));bd.appendChild(recipeLink(nm,x.r[1],x.r[3]));in1.appendChild(bd);bw.appendChild(in1);d.appendChild(bw);
   return d;
 }
 function group(out,title,arr){
