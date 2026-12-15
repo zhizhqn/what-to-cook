@@ -4,94 +4,172 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0e0c10">
+<meta name="theme-color" content="#0a0a0a">
 <title>Холодильник — что приготовить из того, что есть</title>
 <meta name="description" content="Отметь продукты, которые есть дома, и сайт подскажет, что из них можно приготовить.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0c10;--panel:#17131a;--panel2:#201a25;--line:#2f2834;--text:#f3ece2;--muted:#9d92a3;--accent:#f4b13d;--accent-ink:#1b1204;
---display:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+:root{--bg:#0a0a0a;--panel:#141414;--panel2:#1c1c1c;--line:#2a2a2a;--text:#f4f1ec;--muted:#9a968f;--a1:#ff7a45;--a2:#ff3d81;--grad:linear-gradient(120deg,#ff7a45,#ff3d81);--ink:#160a05;
+--disp:"Unbounded","Arial Black",system-ui,sans-serif;--sans:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ease:cubic-bezier(.16,1,.3,1);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);
-background-image:radial-gradient(900px 480px at 78% -8%,rgba(244,177,61,.16),transparent 70%)}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.6 var(--sans);overflow-x:hidden}
+:focus-visible{outline:2px solid var(--a1);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.logo{font:700 1.05rem var(--display);letter-spacing:-.01em}
-.note{color:var(--muted);font-size:.9rem}
-.hero{padding:44px 0 40px;max-width:860px}
-h1{font:700 clamp(2.2rem,6.4vw,4.7rem)/1.02 var(--display);letter-spacing:-.035em;margin:0 0 22px}
-.lead{font-size:1.15rem;color:var(--muted);max-width:560px;margin:0 0 28px}
-.stats{display:flex;flex-wrap:wrap;gap:10px}
-.stat{border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--muted);font-size:.95rem}
-.stat b{color:var(--text);font-weight:600}
-.app{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start;padding-bottom:90px}
-.picker{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
-.picker h2{font:500 1rem var(--display);margin:0 0 4px}
-.picker .hint{color:var(--muted);font-size:.9rem;margin:0 0 6px}
-.cat{color:var(--muted);font-size:.88rem;margin:18px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 14px;border-radius:999px;font:inherit;font-size:.95rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.chip:hover{border-color:var(--muted)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:34px}
-.head .t{font:500 1.15rem var(--display)}
+nav{position:fixed;inset:0 0 auto 0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(10,10,10,.6);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font:700 1.05rem var(--disp);letter-spacing:-.02em;text-decoration:none}
+.links{display:flex;gap:8px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--muted);text-decoration:none;transition:color .2s,border-color .2s,background .2s}
+.pill:hover{color:var(--text);border-color:var(--muted)}
+.pill.cta{background:var(--grad);border-color:transparent;color:var(--ink);font-weight:600}
+.pill.cta:hover{filter:brightness(1.1);color:var(--ink)}
+.hero{position:relative;padding:150px 0 70px;overflow:hidden}
+.glow{position:absolute;left:0;top:0;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,70,.34),rgba(255,61,129,.12) 45%,transparent 68%);pointer-events:none;filter:blur(20px)}
+.hero .wrap{position:relative}
+h1{font:700 clamp(2.1rem,6.6vw,5.5rem)/1.04 var(--disp);letter-spacing:-.04em;margin:0 0 26px}
+.ln{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.ln>span{display:block;animation:rise 1.1s var(--ease) both}
+.ln:nth-child(2)>span{animation-delay:.12s}
+.ln:nth-child(3)>span{animation-delay:.24s}
+.lead{font-size:1.2rem;color:var(--muted);max-width:540px;margin:0 0 44px;animation:fade .9s ease .7s both}
+.stats{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);animation:fade .9s ease .9s both}
+.stat{padding:22px 40px 0 0;margin-right:40px}
+.stat+.stat{border-left:1px solid var(--line);padding-left:40px}
+.stat b{display:block;font:700 clamp(1.8rem,4vw,2.8rem)/1.1 var(--disp);letter-spacing:-.03em}
+.stat span{color:var(--muted);font-size:.95rem}
+.marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{display:flex;gap:34px;width:max-content;animation:slide 60s linear infinite}
+.marq:hover .track{animation-play-state:paused}
+.track span{font:500 1.5rem var(--disp);letter-spacing:-.02em;color:#4a4742;white-space:nowrap;display:flex;align-items:center;gap:34px}
+.track span::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
+.app{display:grid;grid-template-columns:390px 1fr;gap:32px;align-items:start;padding:70px 0 110px;scroll-margin-top:60px}
+.door{position:sticky;top:84px}
+.inner{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px;max-height:calc(100vh - 104px);overflow:auto}
+.inner h2{font:700 1.25rem/1.2 var(--disp);letter-spacing:-.02em;margin:0 0 4px}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 4px}
+.cat{font-weight:600;font-size:.85rem;color:var(--muted);margin:20px 0 9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 14px;border-radius:999px;font:500 .95rem var(--sans);cursor:pointer;transition:border-color .2s,transform .2s var(--ease),box-shadow .3s}
+.chip:hover{border-color:var(--muted);transform:translateY(-2px)}
+.chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:var(--ink);font-weight:600;box-shadow:0 6px 24px rgba(255,80,90,.35)}
+.chip.pop{animation:pop .5s var(--ease)}
+.add{display:flex;gap:8px;margin:14px 0 0}
+.add input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--text);font:400 .95rem var(--sans)}
+.add input::placeholder{color:#6f6b64}
+.add input:focus{outline:none;border-color:var(--a1)}
+.add button{border:0;border-radius:999px;padding:9px 18px;background:var(--grad);color:var(--ink);font:600 .95rem var(--sans);cursor:pointer}
+.msg{min-height:1.4em;font-size:.85rem;color:var(--muted);margin:8px 2px 0}
+#mine:not(:empty){margin:10px 0 0}
+.chip.mine{border-style:dashed}
+.chip.mine::after{content:" ×";opacity:.7}
+.note2{margin:0 0 4px;color:var(--muted);font-size:.9rem}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:44px}
+.head .t{font:700 1.35rem/1.2 var(--disp);letter-spacing:-.03em}
+.t.bump{animation:bump .4s var(--ease)}
 .link{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-decoration:underline;padding:0}
 .link:hover{color:var(--text)}
-.grp{font-size:.95rem;color:var(--muted);margin:26px 0 10px}
-.grp b{color:var(--text);font-weight:600}
-details.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;margin:0 0 10px;transition:border-color .15s}
-details.card[open]{border-color:#4a3f52;background:var(--panel2)}
-summary{list-style:none;cursor:pointer;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
-summary::-webkit-details-marker{display:none}
-.nm{font:500 1.02rem/1.3 var(--display)}
-.tm{color:var(--muted);font-size:.9rem}
-.meter{display:flex;gap:4px;align-items:center;justify-content:flex-end}
-.meter i{width:16px;height:6px;border-radius:3px;background:var(--line)}
-.meter i.on{background:var(--accent)}
+.grp{font-weight:600;color:var(--muted);margin:28px 0 12px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;margin:0 0 12px;overflow:hidden;transition:border-color .25s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,110,80,.16),transparent 62%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{border-color:#3d3d3d}
+.card:hover::before{opacity:1}
+.card.ready::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad)}
+.card.enter{animation:deal .75s var(--ease) both}
+.hd,.bwrap{position:relative}
+.hd{width:100%;display:grid;grid-template-columns:1fr auto 26px;gap:4px 18px;align-items:center;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:18px 18px 18px 22px}
+.nm{font:500 1.02rem/1.3 var(--disp);letter-spacing:-.02em}
+.tm{color:var(--muted);font-size:.88rem}
+.meter{display:flex;gap:4px;justify-content:flex-end}
+.meter i{width:16px;height:6px;border-radius:3px;background:var(--line);transform-origin:left}
+.meter i.on{background:var(--grad)}
+.enter .meter i.on{animation:seg .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--k)*70ms + 300ms)}
 .frac{grid-column:2;text-align:right;font-size:.85rem;color:var(--muted)}
-.frac.full{color:var(--accent);font-weight:600}
-.body{padding:2px 20px 20px}
+.ready .frac{color:var(--a1);font-weight:600}
+.plus{grid-column:3;grid-row:1/3;width:26px;height:26px;position:relative}
+.plus::before,.plus::after{content:"";position:absolute;left:5px;right:5px;top:12px;height:2px;background:var(--text);border-radius:2px;transition:transform .4s var(--ease)}
+.plus::after{transform:rotate(90deg)}
+.open .plus::after{transform:rotate(0)}
+.open .plus::before{transform:rotate(180deg)}
+.bwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.open .bwrap{grid-template-rows:1fr}
+.bwrap>div{overflow:hidden}
+.bd{padding:2px 22px 22px}
 .ing{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.ing span{padding:4px 11px;border-radius:999px;font-size:.88rem;background:rgba(244,177,61,.16);color:var(--accent)}
-.ing span.no{background:none;border:1px dashed var(--muted);color:var(--muted)}
-.body p{margin:0;max-width:62ch}
-.empty{border:1px dashed var(--line);border-radius:24px;padding:48px 28px;color:var(--muted);font-size:1.05rem}
-.more{margin-top:22px;border:1px solid var(--line);background:none;color:var(--text);padding:10px 20px;border-radius:999px;font:inherit;cursor:pointer}
+.ing span{padding:4px 12px;border-radius:999px;font-size:.88rem;background:rgba(255,122,69,.16);color:#ffa27d}
+.ing span.no{background:none;border:1px dashed #5a5650;color:var(--muted)}
+.bd p{margin:0;max-width:60ch;color:#d7d2ca;line-height:1.7}
+.empty{border:1px dashed var(--line);border-radius:22px;padding:48px 28px;color:var(--muted);font-size:1.1rem}
+.more{margin-top:20px;border:1px solid var(--line);background:none;color:var(--text);padding:11px 22px;border-radius:999px;font:500 1rem var(--sans);cursor:pointer;transition:border-color .2s}
 .more:hover{border-color:var(--muted)}
+.aibox{border:1px solid transparent;border-radius:18px;padding:18px 20px;margin:0 0 18px;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--grad) border-box}
+.ait{font:700 1rem/1.3 var(--disp);letter-spacing:-.02em}
+.aip{color:var(--muted);font-size:.92rem;margin:6px 0 14px}
+.aibtn{border:0;border-radius:999px;padding:10px 22px;background:var(--grad);color:var(--ink);font:600 .95rem var(--sans);cursor:pointer}
+.aibtn:disabled{opacity:.6;cursor:default}
+.air{margin-top:14px}
+.aiw,.aie{color:var(--muted);font-size:.92rem}
+.aie{color:#ffa27d}
+.aicard{border-top:1px solid var(--line);padding-top:16px;animation:deal .7s var(--ease) both}
+.ain{font:500 1.15rem/1.3 var(--disp);letter-spacing:-.02em}
+.aist{margin:0 0 12px;padding-left:22px;max-width:62ch;color:#d7d2ca;line-height:1.7}
+.aist li{margin:0 0 6px}
+.aino{color:var(--muted);font-size:.82rem}
 .fab{display:none}
 footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:.9rem}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes bump{40%{transform:translateY(-3px)}}
+@keyframes deal{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes seg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:900px){
- .app{grid-template-columns:1fr}
- .picker{position:static;max-height:none}
- .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:5}
+ .links .pill:not(.cta){display:none}
+ .hero{padding-top:120px}
+ .stat{padding-right:22px;margin-right:22px}.stat+.stat{padding-left:22px}
+ .app{grid-template-columns:1fr;gap:28px;padding-top:50px}
+ .door{position:static}.inner{max-height:none}
+ .hd{grid-template-columns:1fr 26px}
+ .meter,.frac{grid-column:1;justify-content:flex-start;text-align:left}
+ .plus{grid-column:2;grid-row:1}
+ .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--grad);color:var(--ink);text-decoration:none;font-weight:600;padding:13px 24px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:15}
  .fab.show{display:block}
- summary{grid-template-columns:1fr}
- .meter,.frac{justify-content:flex-start;text-align:left;grid-column:1}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.glow{display:none}}
 </style>
 </head>
 <body>
+<nav><div class="wrap"><a class="logo" href="#">Холодильник</a><div class="links"><a class="pill" href="#app">Продукты</a><a class="pill" href="#results">Блюда</a><a class="pill cta" href="#app">Выбрать продукты</a></div></div></nav>
+<section class="hero" id="hero">
+<div class="glow" id="glow"></div>
 <div class="wrap">
-<header class="top"><div class="logo">Холодильник</div><div class="note">Без регистрации и серверов</div></header>
-<section class="hero">
-<h1>Что приготовить из того, что уже есть дома</h1>
-<p class="lead">Отметь продукты, и сайт подберёт блюда. Если чего-то не хватает, подскажет, что докупить.</p>
-<div class="stats" id="stats"></div>
+<h1><span class="ln"><span>Что приготовить</span></span><span class="ln"><span>из того, что</span></span><span class="ln"><span>уже есть дома</span></span></h1>
+<p class="lead">Отметь продукты, которые есть дома, и сайт подберёт блюда. Если чего-то не хватает, подскажет, что докупить.</p>
+<div class="stats">
+<div class="stat"><b id="s1">0</b><span>рецептов</span></div>
+<div class="stat"><b id="s2">0</b><span>продуктов на выбор</span></div>
+<div class="stat"><b id="s3">0</b><span>минут в среднем на блюдо</span></div>
+</div>
+</div>
 </section>
-<div class="app">
-<aside class="picker" aria-label="Продукты">
+<div class="marq" aria-hidden="true"><div class="track" id="track"></div></div>
+<div class="wrap">
+<div class="app" id="app">
+<aside class="door" aria-label="Продукты"><div class="inner">
 <h2>Что есть дома</h2>
 <p class="hint">Соль, перец, масло и воду считаем всегда.</p>
+<form class="add" id="addf" autocomplete="off"><input id="addi" list="dl" placeholder="Своё, например: тунец" aria-label="Добавить свой продукт" enterkeyhint="done"><button type="submit">Добавить</button></form>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="chips" id="mine"></div>
+<datalist id="dl"></datalist>
 <div id="products"></div>
-</aside>
+</div></aside>
 <main id="results" aria-live="polite">
 <div class="head"><span class="t" id="count"></span><button class="link" id="clear" type="button">Сбросить выбор</button></div>
+<div id="ai"></div>
 <div id="list"></div>
 </main>
 </div>
@@ -100,61 +178,182 @@ footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area
 <footer><div class="wrap">Рецепты упрощённые, на каждый уходит не больше часа.</div></footer>
 <script src="data.js"></script>
 <script>
-var sel={},showAll=false;
+var sel={},showAll=false,openSet={},prev={},cur={},idx=0;
+var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 try{JSON.parse(localStorage.getItem("fridge")||"[]").forEach(function(x){sel[x]=1;});}catch(e){}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
 function save(){try{localStorage.setItem("fridge",JSON.stringify(Object.keys(sel)));}catch(e){}}
 function plural(n,a,b,c){var m=n%10,h=n%100;return n+" "+(m==1&&h!=11?a:(m>=2&&m<=4&&(h<12||h>14)?b:c));}
 
-var total=0;Object.keys(P).forEach(function(k){total+=P[k].length;});
-var st=document.getElementById("stats");
-[[R.length,"рецептов"],[total,"продуктов"],["0","регистраций"]].forEach(function(x){
-  var s=el("span","stat");s.appendChild(el("b","",String(x[0])));s.appendChild(document.createTextNode(" "+x[1]));st.appendChild(s);
-});
+// счётчики в шапке
+var total=0,all=[];Object.keys(P).forEach(function(k){total+=P[k].length;all=all.concat(P[k]);});
+var avg=Math.round(R.reduce(function(s,r){return s+r[2];},0)/R.length);
+function countUp(id,to,delay){
+  var e=document.getElementById(id);
+  if(calm){e.textContent=to;return;}
+  setTimeout(function(){var t0=performance.now();(function f(t){var p=Math.min((t-t0)/1500,1);e.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);})(t0);},delay);
+}
+countUp("s1",R.length,900);countUp("s2",total,1000);countUp("s3",avg,1100);
 
+// бегущая лента из продуктов
+var tr=document.getElementById("track");
+all.concat(all).forEach(function(p){tr.appendChild(el("span","",p));});
+
+// свечение за курсором
+if(!calm){
+  var hero=document.getElementById("hero"),g=document.getElementById("glow"),tx=0,ty=0,cx=0,cy=0,first=true;
+  function place(){var r=hero.getBoundingClientRect();tx=r.width*.72;ty=r.height*.35;cx=tx;cy=ty;}
+  place();
+  hero.addEventListener("pointermove",function(e){var r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;});
+  (function loop(){cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;g.style.transform="translate("+(cx-320)+"px,"+(cy-320)+"px)";requestAnimationFrame(loop);})();
+}else{document.getElementById("glow").style.display="none";}
+
+// продукты
 var box=document.getElementById("products");
 Object.keys(P).forEach(function(cat){
   box.appendChild(el("div","cat",cat));
   var w=el("div","chips");
   P[cat].forEach(function(p){
     var b=el("button","chip",p);b.type="button";b.setAttribute("aria-pressed",sel[p]?"true":"false");
-    b.onclick=function(){if(sel[p])delete sel[p];else sel[p]=1;b.setAttribute("aria-pressed",sel[p]?"true":"false");save();render();};
+    b.onclick=function(){
+      if(sel[p]){delete sel[p];}else{sel[p]=1;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");}
+      b.setAttribute("aria-pressed",sel[p]?"true":"false");save();render();
+    };
     w.appendChild(b);
   });
   box.appendChild(w);
 });
 document.getElementById("clear").onclick=function(){
-  sel={};save();showAll=false;
+  sel={};custom=[];saveCustom();drawMine();save();showAll=false;document.getElementById("msg").textContent="";
   document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed","false");});
   render();
 };
+// свои продукты
+var ALIAS={"картошка":"картофель","картошку":"картофель","томат":"помидоры","томаты":"помидоры","помидор":"помидоры","огурец":"огурцы","морковка":"морковь","морковку":"морковь","кабачки":"кабачок","цукини":"кабачок","баклажаны":"баклажан","перцы":"перец","болгарский перец":"перец","яйцо":"яйца","шампиньоны":"грибы","гриб":"грибы","макаронные изделия":"макароны","паста":"макароны","спагетти":"макароны","масло":"сливочное масло","масло сливочное":"сливочное масло","куриное филе":"курица","филе":"курица","курятина":"курица","сосиска":"сосиски","свекла":"свёкла","лук репчатый":"лук","репчатый лук":"лук"};
+function norm(s){return s.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();}
+function stem(s){return norm(s).replace(/[аяыиеоуюьй]+$/,"").replace(/ец$/,"ц").replace(/ок$/,"к");}
+function canon(s){
+  var n=norm(s);if(!n)return null;
+  if(ALIAS[n])return ALIAS[n];
+  var hit=null;all.forEach(function(p){if(!hit&&(norm(p)===n||stem(p)===stem(n)))hit=p;});
+  return hit;
+}
+var custom=[];
+try{custom=JSON.parse(localStorage.getItem("fridgeCustom")||"[]");}catch(e){}
+function saveCustom(){try{localStorage.setItem("fridgeCustom",JSON.stringify(custom));}catch(e){}}
+function drawMine(){
+  var m=document.getElementById("mine");m.textContent="";
+  custom.forEach(function(c){
+    var b=el("button","chip mine",c);b.type="button";b.title="Убрать";b.setAttribute("aria-pressed","true");
+    b.onclick=function(){custom=custom.filter(function(x){return x!==c;});delete sel[c];saveCustom();save();drawMine();render();};
+    m.appendChild(b);
+  });
+}
+function findChip(name){var r=null;document.querySelectorAll("#products .chip").forEach(function(b){if(b.textContent===name)r=b;});return r;}
+var dl=document.getElementById("dl");
+all.forEach(function(p){var o=document.createElement("option");o.value=p;dl.appendChild(o);});
+document.getElementById("addf").onsubmit=function(e){
+  e.preventDefault();
+  var inp=document.getElementById("addi"),found=[],added=[],parts=[];
+  inp.value.split(/[,;\n]+/).forEach(function(raw){
+    var t=raw.trim();if(!t)return;
+    var c=canon(t);
+    if(c){var b=findChip(c);if(b&&!sel[c])b.click();if(found.indexOf(c)<0)found.push(c);}
+    else{var nm=norm(t);if(custom.indexOf(nm)<0){custom.push(nm);sel[nm]=1;added.push(nm);}}
+  });
+  if(found.length)parts.push("Отметил: "+found.join(", "));
+  if(added.length)parts.push("Добавил своё: "+added.join(", ")+" (рецептов с ним в базе пока нет)");
+  document.getElementById("msg").textContent=parts.join(". ")||"Впиши название продукта.";
+  if(added.length){saveCustom();save();drawMine();render();}
+  inp.value="";
+};
+function addNote(out){
+  if(custom.length)out.appendChild(el("div","note2","Без рецептов в базе: "+custom.join(", ")+". Они сохранены, но блюда с ними пока не подбираются."));
+}
+drawMine();
+
+// ИИ-рецепт (серверная часть: functions/api/recipe.js)
+var aiTitle="";
+function drawAI(){
+  var box=document.getElementById("ai"),k=Object.keys(sel).sort().join("|");
+  if(Object.keys(sel).length<2){box.textContent="";box.dataset.key="";aiTitle="";return;}
+  if(box.dataset.key===k&&box.firstChild)return;
+  box.dataset.key=k;box.textContent="";aiTitle="";
+  var w=el("div","aibox");
+  w.appendChild(el("div","ait","Придумать блюдо с ИИ"));
+  w.appendChild(el("p","aip","ИИ составит рецепт из выбранных продуктов, в том числе из тех, которых нет в базе."));
+  var b=el("button","aibtn","Придумать");b.type="button";
+  var res=el("div","air");res.setAttribute("aria-live","polite");
+  b.onclick=function(){askAI(b,res);};
+  w.appendChild(b);w.appendChild(res);box.appendChild(w);
+}
+async function askAI(b,res){
+  b.disabled=true;b.textContent="Думаю…";res.textContent="";
+  res.appendChild(el("div","aiw","Придумываю рецепт, это занимает несколько секунд."));
+  var msg="";
+  try{
+    var r=await fetch("/api/recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({products:Object.keys(sel),avoid:aiTitle})});
+    var d=null;try{d=await r.json();}catch(e){}
+    res.textContent="";
+    if(r.ok&&d&&d.title&&d.steps){drawRecipe(res,d);aiTitle=d.title;}
+    else if(r.status===404||r.status===405){msg="ИИ работает только на опубликованном сайте (Cloudflare), а здесь функции нет.";}
+    else{msg=(d&&d.message)||"Не получилось. Попробуй позже.";}
+  }catch(e){res.textContent="";msg="Нет связи с сервером. Если ты открыл файл на компьютере, ИИ работает только на опубликованном сайте.";}
+  if(msg)res.appendChild(el("div","aie",msg));
+  b.disabled=false;b.textContent="Придумать другое";
+}
+function drawRecipe(res,d){
+  var c=el("div","aicard");
+  c.appendChild(el("div","ain",d.title));
+  c.appendChild(el("div","tm","около "+d.minutes+" мин"));
+  var g=el("div","ing");g.style.margin="12px 0";
+  (d.have||[]).forEach(function(i){g.appendChild(el("span","",i));});
+  (d.buy||[]).forEach(function(i){g.appendChild(el("span","no","докупить: "+i));});
+  c.appendChild(g);
+  var ol=el("ol","aist");d.steps.forEach(function(s){ol.appendChild(el("li","",s));});
+  c.appendChild(ol);
+  c.appendChild(el("div","aino","Рецепт придумал ИИ. Время и пропорции могут быть неточными, а мясо и рыбу готовь до полной готовности."));
+  res.appendChild(c);
+}
+
+// подсветка карточки под курсором
+document.getElementById("list").addEventListener("pointermove",function(e){
+  var c=e.target.closest&&e.target.closest(".card");if(!c)return;
+  var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");
+});
 
 function card(x){
-  var d=el("details","card"),s=el("summary");
-  var l=el("div");l.appendChild(el("div","nm",x.r[0]));l.appendChild(el("div","tm","около "+x.r[2]+" мин"));
-  s.appendChild(l);
+  var nm=x.r[0],d=el("div","card"+(x.miss.length?"":" ready")+(openSet[nm]?" open":""));
+  if(!prev[nm]){d.classList.add("enter");d.style.animationDelay=Math.min(idx*50,450)+"ms";}
+  idx++;cur[nm]=1;
+  var h=el("button","hd");h.type="button";h.setAttribute("aria-expanded",openSet[nm]?"true":"false");
+  var l=el("div");l.appendChild(el("div","nm",nm));l.appendChild(el("div","tm","около "+x.r[2]+" мин"));
+  h.appendChild(l);
   var m=el("div","meter");
-  x.r[1].forEach(function(i){m.appendChild(el("i",sel[i]?"on":""));});
-  s.appendChild(m);
-  s.appendChild(el("div","frac"+(x.miss.length?"":" full"),x.miss.length?x.got+" из "+x.r[1].length+" продуктов":"всё есть"));
-  d.appendChild(s);
-  var b=el("div","body"),g=el("div","ing");
+  x.r[1].forEach(function(i,k){var s=el("i",sel[i]?"on":"");s.style.setProperty("--k",k);m.appendChild(s);});
+  h.appendChild(m);
+  h.appendChild(el("div","frac",x.miss.length?x.got+" из "+x.r[1].length+" продуктов":"всё есть"));
+  h.appendChild(el("span","plus"));
+  h.onclick=function(){var o=d.classList.toggle("open");h.setAttribute("aria-expanded",o?"true":"false");if(o)openSet[nm]=1;else delete openSet[nm];};
+  d.appendChild(h);
+  var bw=el("div","bwrap"),in1=el("div"),bd=el("div","bd"),g=el("div","ing");
   x.r[1].forEach(function(i){g.appendChild(el("span",sel[i]?"":"no",sel[i]?i:"докупить: "+i));});
-  b.appendChild(g);b.appendChild(el("p","",x.r[3]));d.appendChild(b);
+  bd.appendChild(g);bd.appendChild(el("p","",x.r[3]));in1.appendChild(bd);bw.appendChild(in1);d.appendChild(bw);
   return d;
 }
 function group(out,title,arr){
   if(!arr.length)return;
-  var h=el("div","grp");h.appendChild(el("b","",title));h.appendChild(document.createTextNode(" · "+arr.length));out.appendChild(h);
+  out.appendChild(el("div","grp",title+": "+arr.length));
   arr.forEach(function(x){out.appendChild(card(x));});
 }
+function setCount(t){var c=document.getElementById("count");if(c.textContent!==t){c.textContent=t;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");}}
 function render(){
-  var n=Object.keys(sel).length,out=document.getElementById("list");
-  out.textContent="";
-  document.getElementById("clear").style.visibility=n?"visible":"hidden";
+  var k=Object.keys(sel).length,out=document.getElementById("list");
+  out.textContent="";cur={};idx=0;drawAI();
+  document.getElementById("clear").style.visibility=k?"visible":"hidden";
   var fab=document.getElementById("fab");
-  if(!n){
-    document.getElementById("count").textContent="Блюда появятся здесь";
+  if(!k){
+    prev={};setCount("Блюда появятся здесь");
     out.appendChild(el("div","empty","Отметь продукты в списке, и здесь сразу появятся блюда, которые из них можно приготовить."));
     fab.className="fab";return;
   }
@@ -165,8 +364,9 @@ function render(){
   var now=items.filter(function(x){return !x.miss.length;});
   var near=items.filter(function(x){return x.miss.length&&x.miss.length<=2;});
   var far=items.filter(function(x){return x.miss.length>2;});
-  document.getElementById("count").textContent=items.length?"Найдено: "+plural(now.length+near.length,"блюдо","блюда","блюд"):"Пока ничего не нашлось";
+  setCount(items.length?"Нашлось: "+plural(now.length+near.length,"блюдо","блюда","блюд"):"Пока ничего не нашлось");
   fab.textContent="Показать блюда ("+(now.length+near.length)+")";fab.className="fab show";
+  addNote(out);
   group(out,"Можно готовить сейчас",now);
   group(out,"Не хватает одного-двух продуктов",near);
   if(far.length){
@@ -174,6 +374,7 @@ function render(){
     else{var b=el("button","more","Показать ещё "+far.length);b.type="button";b.onclick=function(){showAll=true;render();};out.appendChild(b);}
   }
   if(!items.length)out.appendChild(el("div","empty","Под эти продукты рецептов пока нет. Отметь что-нибудь ещё."));
+  prev=cur;
 }
 render();
 </script>
