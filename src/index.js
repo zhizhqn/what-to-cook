@@ -57,15 +57,24 @@ function parse(t) {
 }
 
 function normalize(d, strict) {
-  if (!d || typeof d !== "object" || !d.title) return null;
-  const arr = (x) => (Array.isArray(x) ? x.map((v) => String(v).slice(0, 220)).filter(Boolean).slice(0, 12) : []);
-  const steps = arr(d.steps);
+  // модель иногда оборачивает рецепт: {"recipe":{...}}
+  if (d && typeof d === "object" && !d.title && d.recipe && typeof d.recipe === "object") d = d.recipe;
+  if (!d || typeof d !== "object") return null;
+  const title = d.title || d.name || d.dish;
+  if (!title) return null;
+  const arr = (x) => {
+    if (typeof x === "string") x = x.split(/\n+/).map((v) => v.replace(/^\s*\d+[.)]\s*/, ""));
+    return Array.isArray(x)
+      ? x.map((v) => (v && typeof v === "object" ? Object.values(v).join(" ") : String(v)).slice(0, 220)).filter(Boolean).slice(0, 12)
+      : [];
+  };
+  const steps = arr(d.steps || d.instructions);
   if (steps.length < 2) return null;
-  const m = Math.round(Number(d.minutes));
+  const m = Math.round(Number(d.minutes || d.time));
   return {
-    title: String(d.title).slice(0, 100),
+    title: String(title).slice(0, 100),
     minutes: m > 0 && m <= 240 ? m : 30,
-    have: arr(d.have),
+    have: arr(d.have || d.ingredients),
     buy: strict ? [] : arr(d.buy).slice(0, 5),
     steps,
   };
@@ -103,12 +112,12 @@ async function handleRecipe(request, env) {
     try {
       const r = await env.AI.run(model, {
         messages: [{ role: "system", content: strict ? SYSTEM_STRICT : SYSTEM }, { role: "user", content: user }],
-        max_tokens: 700,
+        max_tokens: 1800,
         temperature: 0.7,
       });
       const d = normalize(parse(textOf(r)), strict);
       if (d) return json(d);
-      errs.push(model.split("/").pop() + ": ответ не распознан");
+      errs.push(model.split("/").pop() + ": ответ не распознан, начало ответа: " + JSON.stringify(textOf(r) || r).slice(0, 300));
     } catch (e) {
       // пробуем следующую модель, причину сохраняем для диагностики
       errs.push(model.split("/").pop() + ": " + String((e && e.message) || e).slice(0, 200));
