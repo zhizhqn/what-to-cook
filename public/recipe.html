@@ -105,7 +105,7 @@ function loading(){
   var d=el("div","dots");d.appendChild(el("i"));d.appendChild(el("i"));d.appendChild(el("i"));
   b.appendChild(d);
   b.appendChild(el("p","big","Повар пишет подробный рецепт"));
-  b.appendChild(el("p","","Обычно это занимает 10–30 секунд."));
+  b.appendChild(el("p","","Обычно это занимает до минуты."));
   app.appendChild(b);
 }
 
@@ -171,7 +171,7 @@ async function load(){
   var c=store();
   if(c&&c.steps){render(c);return;}
   loading();
-  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},90000);
+  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},120000);
   try{
     var r=await fetch("/api/recipe",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
       body:JSON.stringify({mode:"detail",title:title,ingredients:ings,base:base})});
