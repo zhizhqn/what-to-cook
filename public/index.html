@@ -304,16 +304,17 @@ function drawAI(){
 async function askAI(b,res){
   b.disabled=true;b.textContent="Думаю…";res.textContent="";
   res.appendChild(el("div","aiw","Придумываю рецепт, это занимает несколько секунд."));
-  var msg="";
+  var msg="",detail=null;
   try{
     var r=await fetch("/api/recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({products:Object.keys(sel),avoid:aiTitle,strict:aiStrict})});
     var d=null;try{d=await r.json();}catch(e){}
     res.textContent="";
     if(r.ok&&d&&d.title&&d.steps){drawRecipe(res,d);aiTitle=d.title;}
     else if(r.status===404||r.status===405){msg="ИИ работает только на опубликованном сайте (Cloudflare), а здесь функции нет.";}
-    else{msg=(d&&d.message)||"Не получилось. Попробуй позже.";}
+    else{msg=(d&&d.message)||"Не получилось. Попробуй позже.";detail=d&&d.detail;}
   }catch(e){res.textContent="";msg="Нет связи с сервером. Если ты открыл файл на компьютере, ИИ работает только на опубликованном сайте.";}
   if(msg)res.appendChild(el("div","aie",msg));
+  if(detail&&detail.length)res.appendChild(el("div","aiw","Подробности: "+detail.join(" | ")));
   b.disabled=false;b.textContent="Придумать другое";
 }
 function drawRecipe(res,d){
