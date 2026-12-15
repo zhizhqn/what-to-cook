@@ -4,7 +4,7 @@
 
 // Если модель пропадёт из бесплатного каталога, замени имя здесь.
 // Список моделей: https://developers.cloudflare.com/workers-ai/models/
-const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
+const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -98,22 +98,26 @@ async function handleRecipe(request, env) {
 
   const user = (strict ? `Продукты, которые есть дома (больше ничего нет): ${products.join(", ")}.` : `Продукты: ${products.join(", ")}.`) + (avoid ? ` Не предлагай блюдо «${avoid}».` : "");
 
+  const errs = [];
   for (const model of MODELS) {
     try {
       const r = await env.AI.run(model, {
         messages: [{ role: "system", content: strict ? SYSTEM_STRICT : SYSTEM }, { role: "user", content: user }],
-        max_tokens: 1200,
+        max_tokens: 700,
         temperature: 0.7,
       });
       const d = normalize(parse(textOf(r)), strict);
       if (d) return json(d);
+      errs.push(model.split("/").pop() + ": ответ не распознан");
     } catch (e) {
-      // пробуем следующую модель
+      // пробуем следующую модель, причину сохраняем для диагностики
+      errs.push(model.split("/").pop() + ": " + String((e && e.message) || e).slice(0, 200));
     }
   }
   return json({
     error: "ai",
     message: "ИИ сейчас не ответил. Возможно, закончился бесплатный дневной лимит. Попробуй позже, а обычный подбор блюд работает всегда.",
+    detail: errs,
   }, 503);
 }
 
