@@ -4,7 +4,9 @@
 
 // Если модель пропадёт из бесплатного каталога, замени имя здесь.
 // Список моделей: https://developers.cloudflare.com/workers-ai/models/
-const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
+// Gemma 4 убрана: она «рассуждает» и тратит весь лимит токенов на мысли (поле reasoning), а content остаётся пустым.
+// Порядок: быстрая Llama 8B, потом более сильная Llama 70B (быстрая версия), потом GLM.
+const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash"];
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -95,17 +97,27 @@ function normalize(d, strict) {
 const cleanText = (x, n) =>
   String(x || "").replace(/[\u0000-\u001f<>{}`"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 
-const SYSTEM_DETAIL = `Ты опытный повар и пишешь подробный пошаговый рецепт для домашней кухни, чтобы по нему мог приготовить даже новичок.
+const SYSTEM_DETAIL = `Ты опытный повар. Напиши подробный, но компактный пошаговый рецепт для домашней кухни, чтобы приготовил даже новичок.
 Правила:
-- Используй ТОЛЬКО продукты из присланного списка. Дома также есть соль, перец, растительное масло и вода. Другие продукты добавлять запрещено.
-- Не обязательно использовать все продукты, но блюдо должно быть вкусным, поэтому несочетаемое пропускай.
-- Для каждого ингредиента укажи количество на указанное число порций (граммы, штуки, столовые и чайные ложки, миллилитры). Соль, перец и масло тоже с количеством, например "соль: 1 ч. ложка".
-- Шагов от 5 до 9. Каждый шаг: короткий заголовок (2-4 слова) и подробное описание в 2-4 предложения: как нарезать (размер кусочков), на каком огне, сколько минут, по каким признакам понять, что готово (цвет, запах, мягкость), чего нельзя делать.
-- В "minutes" шага ставь время этого шага в минутах, если это ожидание или готовка, иначе 0.
-- В "tips" дай 2-3 коротких совета повара: как сделать вкуснее, как избежать типичной ошибки, чем заменить продукт.
-- В "serve" одно-два предложения о том, как подать и с чем.
-- Пиши по-русски, ясно, без воды. Отвечай ТОЛЬКО одним JSON-объектом, без markdown:
-{"title":"название","minutes":число,"servings":число,"difficulty":"легко|средне|сложно","ingredients":[{"name":"продукт","amount":"количество"}],"steps":[{"title":"заголовок","text":"описание","minutes":0}],"tips":["совет"],"serve":"как подавать"}`;
+- Используй ТОЛЬКО продукты из присланного списка. Дома также есть соль, перец, растительное масло и вода. Другие продукты добавлять запрещено. Несочетаемое пропускай, блюдо должно быть вкусным.
+- У каждого ингредиента укажи количество на 2 порции (граммы, штуки, ложки, миллилитры).
+- Шагов от 5 до 7. В каждом шаге: огонь, время, по чему понять, что готово. Описание шага 2-3 предложения.
+- Пиши по-русски, без воды. Никакого JSON и markdown, строго в таком формате (названия разделов заглавными, как здесь):
+
+НАЗВАНИЕ: название блюда
+ВРЕМЯ: число минут
+ПОРЦИИ: 2
+СЛОЖНОСТЬ: легко
+ИНГРЕДИЕНТЫ:
+- продукт | количество
+- продукт | количество
+ШАГИ:
+1. Короткий заголовок | описание шага | минуты числом или 0
+2. Короткий заголовок | описание шага | минуты числом или 0
+СОВЕТЫ:
+- совет повара
+- совет повара
+ПОДАЧА: как подать`;
 
 function normalizeDetail(d, title) {
   if (d && typeof d === "object" && !d.steps && d.recipe && typeof d.recipe === "object") d = d.recipe;
@@ -140,6 +152,75 @@ function normalizeDetail(d, title) {
   };
 }
 
+// Разбор текстового формата. Если ответ обрезан, берём всё, что успело прийти.
+function parseDetailText(t, title) {
+  const clip = (x, n) => String(x || "").replace(/\*\*|__|`|^#+\s*/g, "").trim().slice(0, n);
+  const out = { title: "", minutes: 0, servings: 0, difficulty: "", ingredients: [], steps: [], tips: [], serve: "" };
+  let sec = "";
+  for (let raw of String(t).split(/\r?\n/)) {
+    const line = raw.replace(/\*\*|__/g, "").trim();
+    if (!line) continue;
+    let m;
+    if ((m = line.match(/^#*\s*(НАЗВАНИЕ|ВРЕМЯ|ПОРЦИИ|СЛОЖНОСТЬ|ПОДАЧА)\s*[:：]\s*(.*)$/i))) {
+      const k = m[1].toUpperCase(), v = m[2];
+      if (k === "НАЗВАНИЕ") out.title = clip(v, 100);
+      else if (k === "ВРЕМЯ") out.minutes = parseInt(v, 10) || 0;
+      else if (k === "ПОРЦИИ") out.servings = parseInt(v, 10) || 0;
+      else if (k === "СЛОЖНОСТЬ") out.difficulty = clip(v, 12).toLowerCase();
+      else if (k === "ПОДАЧА") { out.serve = clip(v, 300); sec = "serve"; }
+      continue;
+    }
+    if ((m = line.match(/^#*\s*(ИНГРЕДИЕНТЫ|ШАГИ|СОВЕТЫ)\s*[:：]?\s*$/i))) { sec = m[1].toUpperCase(); continue; }
+    if (sec === "ИНГРЕДИЕНТЫ") {
+      const l = line.replace(/^[-•*–—]\s*/, "");
+      const parts = l.split(/\s*\|\s*|\s+[—–]\s+/);
+      const name = clip(parts[0], 60).replace(/[:：]\s*$/, "");
+      if (name) out.ingredients.push({ name, amount: clip(parts.slice(1).join(", "), 40) });
+    } else if (sec === "ШАГИ") {
+      if ((m = line.match(/^\d+\s*[.)]\s*(.*)$/))) {
+        const parts = m[1].split(/\s*\|\s*/);
+        let st;
+        if (parts.length >= 2) {
+          const mm = parseInt(parts[2], 10);
+          st = { title: clip(parts[0], 60), text: clip(parts[1], 700), minutes: mm > 0 && mm <= 300 ? mm : 0 };
+        } else st = { title: "", text: clip(m[1], 700), minutes: 0 };
+        out.steps.push(st);
+      } else if (out.steps.length) {
+        const st = out.steps[out.steps.length - 1];
+        st.text = (st.text + " " + clip(line, 300)).slice(0, 700);
+      }
+    } else if (sec === "СОВЕТЫ") {
+      const l = clip(line.replace(/^[-•*–—\d.)]+\s*/, ""), 260);
+      if (l) out.tips.push(l);
+    } else if (sec === "serve") {
+      out.serve = (out.serve + " " + clip(line, 200)).trim().slice(0, 300);
+    }
+  }
+  if (out.ingredients.length < 2 || out.steps.length < 3) return null;
+  const mn = out.minutes;
+  return {
+    title: out.title || title,
+    minutes: mn > 0 && mn <= 300 ? mn : 40,
+    servings: out.servings > 0 && out.servings <= 12 ? out.servings : 2,
+    difficulty: out.difficulty || "средне",
+    ingredients: out.ingredients.slice(0, 25),
+    steps: out.steps.slice(0, 12),
+    tips: out.tips.slice(0, 4),
+    serve: out.serve,
+  };
+}
+
+// Модель могла выдать JSON вместо текста: принимаем оба варианта.
+function detailFrom(text, title) {
+  return parseDetailText(text, title) || normalizeDetail(parse(text), title);
+}
+
+const withTimeout = (p, ms) =>
+  Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("таймаут " + ms / 1000 + " с")), ms))]);
+
+// Для подробного рецепта: быстрая модель, потом одна запасная. Медленную GLM не берём.
+const MODELS_DETAIL = [MODELS[0], MODELS[1]];
+
 async function handleDetail(body, env) {
   const title = cleanText(body.title, 90);
   const ings = Array.isArray(body.ingredients)
@@ -150,18 +231,22 @@ async function handleDetail(body, env) {
   const user =
     `Блюдо: ${title}. Продукты: ${ings.join(", ")}. Порций: 2.` +
     (base ? ` Краткое описание для ориентира: ${base}` : "") +
-    " Напиши подробный рецепт.";
+    " Напиши подробный рецепт в заданном формате.";
   const errs = [];
-  for (const model of MODELS) {
+  for (const model of MODELS_DETAIL) {
     try {
-      const r = await env.AI.run(model, {
-        messages: [{ role: "system", content: SYSTEM_DETAIL }, { role: "user", content: user }],
-        max_tokens: 3000,
-        temperature: 0.5,
-      });
-      const d = normalizeDetail(parse(textOf(r)), title);
+      const r = await withTimeout(
+        env.AI.run(model, {
+          messages: [{ role: "system", content: SYSTEM_DETAIL }, { role: "user", content: user }],
+          max_tokens: 2200,
+          temperature: 0.5,
+        }),
+        45000
+      );
+      const txt = textOf(r);
+      const d = detailFrom(txt, title);
       if (d) return json(d);
-      errs.push(model.split("/").pop() + ": ответ не распознан, начало ответа: " + JSON.stringify(textOf(r) || r).slice(0, 300));
+      errs.push(model.split("/").pop() + ": ответ не распознан, начало ответа: " + JSON.stringify(txt || r).slice(0, 300));
     } catch (e) {
       errs.push(model.split("/").pop() + ": " + String((e && e.message) || e).slice(0, 200));
     }
