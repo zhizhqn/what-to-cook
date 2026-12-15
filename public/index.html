@@ -109,6 +109,10 @@ h1{font:700 clamp(2.1rem,6.6vw,5.5rem)/1.04 var(--disp);letter-spacing:-.04em;ma
 .aip{color:var(--muted);font-size:.92rem;margin:6px 0 14px}
 .aibtn{border:0;border-radius:999px;padding:10px 22px;background:var(--grad);color:var(--ink);font:600 .95rem var(--sans);cursor:pointer}
 .aibtn:disabled{opacity:.6;cursor:default}
+.aimode{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:0 0 14px;flex-wrap:wrap}
+.aimode button{border:0;background:none;color:var(--muted);padding:7px 14px;border-radius:999px;font:500 .88rem var(--sans);cursor:pointer;transition:background .2s,color .2s}
+.aimode button.on{background:rgba(255,122,69,.18);color:#ffa27d}
+.aimode button:focus-visible{outline:2px solid #ffa27d;outline-offset:2px}
 .air{margin-top:14px}
 .aiw,.aie{color:var(--muted);font-size:.92rem}
 .aie{color:#ffa27d}
@@ -273,7 +277,7 @@ function addNote(out){
 drawMine();
 
 // ИИ-рецепт (серверная часть: functions/api/recipe.js)
-var aiTitle="";
+var aiTitle="",aiStrict=true;
 function drawAI(){
   var box=document.getElementById("ai"),k=Object.keys(sel).sort().join("|");
   if(Object.keys(sel).length<2){box.textContent="";box.dataset.key="";aiTitle="";return;}
@@ -281,7 +285,17 @@ function drawAI(){
   box.dataset.key=k;box.textContent="";aiTitle="";
   var w=el("div","aibox");
   w.appendChild(el("div","ait","Придумать блюдо с ИИ"));
-  w.appendChild(el("p","aip","ИИ составит рецепт из выбранных продуктов, в том числе из тех, которых нет в базе."));
+  var p=el("p","aip","");w.appendChild(p);
+  var md=el("div","aimode");md.setAttribute("role","group");md.setAttribute("aria-label","Режим ИИ");
+  var b1=el("button","","Только из того, что есть"),b2=el("button","","Можно докупить");
+  b1.type="button";b2.type="button";md.appendChild(b1);md.appendChild(b2);
+  function paint(){
+    b1.className=aiStrict?"on":"";b2.className=aiStrict?"":"on";
+    b1.setAttribute("aria-pressed",aiStrict);b2.setAttribute("aria-pressed",!aiStrict);
+    p.textContent=aiStrict?"ИИ придумает блюдо только из выбранных продуктов, без докупки.":"ИИ составит рецепт из выбранных продуктов и подскажет, что докупить.";
+  }
+  b1.onclick=function(){aiStrict=true;paint();};b2.onclick=function(){aiStrict=false;paint();};
+  paint();w.appendChild(md);
   var b=el("button","aibtn","Придумать");b.type="button";
   var res=el("div","air");res.setAttribute("aria-live","polite");
   b.onclick=function(){askAI(b,res);};
@@ -292,7 +306,7 @@ async function askAI(b,res){
   res.appendChild(el("div","aiw","Придумываю рецепт, это занимает несколько секунд."));
   var msg="";
   try{
-    var r=await fetch("/api/recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({products:Object.keys(sel),avoid:aiTitle})});
+    var r=await fetch("/api/recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({products:Object.keys(sel),avoid:aiTitle,strict:aiStrict})});
     var d=null;try{d=await r.json();}catch(e){}
     res.textContent="";
     if(r.ok&&d&&d.title&&d.steps){drawRecipe(res,d);aiTitle=d.title;}
